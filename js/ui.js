@@ -200,12 +200,32 @@ ${tareasRealizadas.map(t => `
   }
 
   if (vistaActual === "configuracion") {
-    cont.innerHTML = `
-      <h1>Configuración</h1>
-      <p>Aquí podrás editar zona climática, tipo de suelo, etc.</p>
-    `;
-    return;
-  }
+  cont.innerHTML = `
+    <h1>Configuración</h1>
+    <p>Aquí podrás editar zona climática, tipo de suelo, etc.</p>
+
+    <hr>
+    <h3 style="color:#b00020;">Zona de riesgo</h3>
+
+    <button 
+      onclick="restablecerApp()" 
+      style="
+        background:#b00020;
+        color:white;
+        padding:10px;
+        border:none;
+        border-radius:6px;
+        cursor:pointer;
+      ">
+      ⚠ Restablecer cuaderno completo
+    </button>
+
+    <p style="font-size:0.9em; color:#666;">
+      Esta acción eliminará todos los cultivos, tareas e historial almacenados en este dispositivo.
+    </p>
+  `;
+  return;
+}
 }
 
 /* =========================
@@ -551,4 +571,52 @@ window.irNuevo = function() {
 window.irConfiguracion = function() {
   vistaActual = "configuracion";
   render();
+};
+
+window.restablecerApp = async function() {
+
+  const confirmacion1 = confirm(
+    "⚠ Esto eliminará TODOS los datos del cuaderno en este dispositivo.\n\n¿Deseas continuar?"
+  );
+
+  if (!confirmacion1) return;
+
+  const confirmacion2 = confirm(
+    "Esta acción NO se puede deshacer.\n\n¿Confirmas que deseas borrar todo?"
+  );
+
+  if (!confirmacion2) return;
+
+  // Cerrar base si está abierta
+  if (window.db) {
+    window.db.close();
+  }
+
+// Intentar cerrar cualquier conexión abierta
+try {
+  indexedDB.databases().then(dbs => {
+    dbs.forEach(dbInfo => {
+      indexedDB.deleteDatabase(dbInfo.name);
+    });
+  });
+} catch (e) {
+  // algunos navegadores no soportan indexedDB.databases()
+}
+
+// Borrar base específica
+const request = indexedDB.deleteDatabase("miCuadernoHuertaDB");
+
+request.onblocked = function() {
+  alert("La base estaba en uso. Se recargará la aplicación.");
+  location.reload();
+};
+
+request.onsuccess = function() {
+  alert("El cuaderno fue restablecido correctamente.");
+  location.reload();
+};
+
+request.onerror = function() {
+  alert("Ocurrió un error al intentar borrar los datos.");
+};
 };
