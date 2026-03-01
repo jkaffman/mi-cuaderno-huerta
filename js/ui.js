@@ -22,6 +22,37 @@ export async function iniciarApp() {
 }
 
 function render() {
+  function renderPestanas() {
+  const cont = document.getElementById("pestanas");
+  if (!cont) return;
+
+  const activos = cultivos.filter(c => c.estado === "activo");
+
+  let html = "";
+
+  if (vistaActual !== "portada") {
+    html += `<div class="pestana" onclick="irPortada()">Portada</div>`;
+  }
+
+  activos.forEach(c => {
+    if (vistaActual === "cultivo" && c.id === cultivoSeleccionado) return;
+    html += `<div class="pestana" onclick="irCultivo('${c.id}')">${c.nombre}</div>`;
+  });
+
+  if (vistaActual !== "tareas")
+    html += `<div class="pestana" onclick="irTareas()">Tareas</div>`;
+
+  if (vistaActual !== "historial")
+    html += `<div class="pestana" onclick="irHistorial()">Historial</div>`;
+
+  if (vistaActual !== "nuevo")
+    html += `<div class="pestana" onclick="irNuevo()">+ Nuevo</div>`;
+
+  if (vistaActual !== "configuracion")
+    html += `<div class="pestana" onclick="irConfiguracion()">⚙ Config</div>`;
+
+  cont.innerHTML = html;
+}
   const app = document.getElementById("app");
 
   app.innerHTML = `
